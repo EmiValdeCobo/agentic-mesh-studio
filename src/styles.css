@@ -75,6 +75,8 @@ html, body {
 .panel-center {
   background: var(--bg);
   position: relative;
+  overflow: hidden;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -206,7 +208,7 @@ html, body {
 
 .graph-canvas {
   flex: 1;
-  width: 100%;
+  min-height: 0;
   display: block;
 }
 
@@ -459,3 +461,54 @@ body > dialog button { margin-right: 8px; }
   .panel { border-right: none; border-bottom: 1px solid var(--border); }
   .panel:last-child { border-bottom: none; }
 }
+
+/* === Agent details modal: match the dark studio theme === */
+#agent-app .ns-modal { background: rgba(5, 6, 12, .7); }
+#agent-app .ns-modal-card {
+  background: var(--bg-panel);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .5);
+  padding: 20px 24px;
+}
+#agent-app .ns-modal-card h4 { color: var(--fg); }
+#agent-app .ns-modal-card .ns-mrole,
+#agent-app .ns-modal-card h5 { color: var(--fg-muted); }
+#agent-app .ns-modal-card pre {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  max-height: 220px;   /* long instructions scroll instead of filling the window */
+  overflow: auto;
+}
+#agent-app .ns-mact { background: var(--bg); color: var(--fg); }
+#agent-app .ns-modal-close { color: var(--fg-muted); }
+#agent-app .ns-modal-close:hover { color: var(--fg); }
+
+/* === Provider setup: one clear first step, chat stays reachable === */
+#agent-app { display: flex; flex-direction: column; }
+/* While no key is set, show setup before the (unusable) chat. */
+#agent-app:has(.ns-key-help:not([hidden])) [data-ns-slot="settings"] { order: -1; }
+#agent-app:has(.ns-key-help:not([hidden])) [data-ns-slot="chat"] { height: 280px; }
+#agent-app .ns-settings-body input,
+#agent-app .ns-settings-body select {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: var(--border);
+}
+/* OpenRouter (free) is the primary path; the others are secondary. */
+#agent-app .ns-start-actions { gap: 8px; }
+#agent-app .ns-start-actions .ns-or { display: none; }
+#agent-app .ns-start-actions #ns-connect-openrouter { order: -2; }
+#agent-app .ns-start-actions #ns-connect-otari,
+#agent-app .ns-start-actions #ns-apply {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+#agent-app .ns-start-actions #ns-connect-otari { order: -1; }
+/* The per-button explanations repeat the key-help box; keep them quieter. */
+#agent-app .ns-start-actions ~ .ns-hint { font-size: 11px; color: var(--fg-muted); }
+/* The setup warning repeats the instructions above it: calm, not alarming. */
+#agent-app .ns-hint.warn { color: var(--fg-muted); font-weight: 400; }
+#agent-app:not(:has(.ns-key-help:not([hidden]))) .ns-hint.warn { color: #f59e0b; }

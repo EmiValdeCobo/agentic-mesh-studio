@@ -42,6 +42,8 @@ export class GraphRenderer {
     canvas.addEventListener("mouseleave", this.onMouseUp);
     canvas.addEventListener("wheel", this.onWheel, { passive: false });
     window.addEventListener("resize", this.onResize);
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(canvas.parentElement);
     this.resize();
   }
 
@@ -52,11 +54,18 @@ export class GraphRenderer {
     this.canvas.removeEventListener("mouseleave", this.onMouseUp);
     this.canvas.removeEventListener("wheel", this.onWheel);
     window.removeEventListener("resize", this.onResize);
+    this.resizeObserver?.disconnect();
     if (this.animFrame) cancelAnimationFrame(this.animFrame);
   }
 
   resize() {
-    const rect = this.canvas.parentElement.getBoundingClientRect();
+    // Size to the space left under the toolbar, not the whole panel,
+    // so the canvas never overflows and causes scrollbars.
+    const parent = this.canvas.parentElement;
+    const rect = {
+      width: parent.clientWidth,
+      height: Math.max(0, parent.clientHeight - this.canvas.offsetTop),
+    };
     const dpr = window.devicePixelRatio || 1;
     this.canvas.width = rect.width * dpr;
     this.canvas.height = rect.height * dpr;
