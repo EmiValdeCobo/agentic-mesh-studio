@@ -1,6 +1,7 @@
 import { App } from "./js/app.js";
 import { CorsAuditor } from "./js/cors-audit.js";
 import { NandaClient } from "./js/nanda-client.js";
+import { graphFromAudit } from "./js/graph-build.js";
 
 const auditor = new CorsAuditor();
 const nanda = new NandaClient();
@@ -56,22 +57,8 @@ class SiteActions {
     const result = await auditor.auditUrl(args.url);
     App.page.addAudit(result.url, result);
 
-    if (result.network?.agents) {
-      const nodes = [];
-      const edges = [];
-      for (const agent of result.network.agents) {
-        nodes.push({ id: agent.name, label: agent.name, type: "agent", data: agent });
-        for (const tool of agent.tools) {
-          const toolId = tool;
-          if (!nodes.find(n => n.id === toolId)) {
-            const isExternal = tool.startsWith("http://") || tool.startsWith("https://");
-            nodes.push({ id: toolId, label: toolId, type: isExternal ? "external" : "action", data: { name: toolId } });
-          }
-          edges.push({ source: agent.name, target: toolId });
-        }
-      }
-      App.page.setGraph(nodes, edges);
-    }
+    const { nodes, edges, emptyReason } = graphFromAudit(result);
+    App.page.setGraph(nodes, edges, emptyReason);
 
     return result;
   }

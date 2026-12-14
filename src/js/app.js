@@ -40,11 +40,11 @@ class StudioState {
     bus.emit("nanda:results", results);
   }
 
-  setGraph(nodes, edges) {
+  setGraph(nodes, edges, emptyReason = "") {
     this.graphNodes = nodes;
     this.graphEdges = edges;
     this.version++;
-    bus.emit("graph:update", { nodes, edges });
+    bus.emit("graph:update", { nodes, edges, emptyReason });
   }
 
   selectNode(nodeId) {
