@@ -290,7 +290,8 @@ export class GraphRenderer {
     ctx.fill();
 
     if (isSelected) {
-      ctx.strokeStyle = "#ffffff";
+      // Selection ring follows the theme's text colour so it shows on light and dark.
+      ctx.strokeStyle = getComputedStyle(this.canvas).getPropertyValue("--fg").trim() || "#ffffff";
       ctx.lineWidth = 2.5;
       ctx.stroke();
     } else {
