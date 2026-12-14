@@ -183,7 +183,7 @@ class BuildNetworkTest {
    */
   static async editHocon(folder, from, to) {
     const file = path.join(folder, "seaside_desk.hocon");
-    const text = await readFile(file, "utf8");
+    const text = (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
     assert.ok(text.includes(from), `The fixture HOCON has no ${JSON.stringify(from)}.`);
     await writeFile(file, text.replaceAll(from, to));
   }

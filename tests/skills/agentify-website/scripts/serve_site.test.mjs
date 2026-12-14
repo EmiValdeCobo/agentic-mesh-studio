@@ -308,13 +308,22 @@ class ServeSiteTest {
     let served = null;
     try {
       served = await ServeSiteTest.serveSite();
-      await symlink(path.join(served.site.root, "secret.txt"), path.join(served.site.site, "link.txt"));
+      // Windows needs admin rights or Developer Mode to make links; check the rest anyway.
+      let linkMade = true;
+      try {
+        await symlink(path.join(served.site.root, "secret.txt"), path.join(served.site.site, "link.txt"));
+      } catch (err) {
+        if (err.code !== "EPERM") throw err;
+        linkMade = false;
+      }
       const encoded = await ServeSiteTest.get(served.server, "/..%2fsecret.txt", {});
       assert.equal(encoded.status, 403);
       assert.ok(!encoded.text.includes(ServeSiteTest.SECRET));
-      const linked = await ServeSiteTest.get(served.server, "/link.txt", {});
-      assert.equal(linked.status, 403);
-      assert.ok(!linked.text.includes(ServeSiteTest.SECRET));
+      if (linkMade) {
+        const linked = await ServeSiteTest.get(served.server, "/link.txt", {});
+        assert.equal(linked.status, 403);
+        assert.ok(!linked.text.includes(ServeSiteTest.SECRET));
+      }
       // A plain "../" stays inside: the URL parser drops it before the server looks.
       const raw = await ServeSiteTest.rawGet(served.server, "/../secret.txt");
       assert.equal(raw.status, 404);
