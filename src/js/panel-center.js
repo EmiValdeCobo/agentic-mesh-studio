@@ -21,8 +21,31 @@ export function initPanelCenter() {
     if (btn) btn.textContent = mode === "force" ? "Layout" : "Tree";
   });
 
-  bus.on("graph:update", ({ nodes, edges }) => {
-    if (emptyMsg) emptyMsg.style.display = nodes.length > 0 ? "none" : "";
+  // Nothing to zoom or lay out until there is a graph.
+  for (const id of ["graph-zoom-in", "graph-zoom-out", "graph-fit", "graph-layout-toggle"]) {
+    const b = document.getElementById(id);
+    if (b) b.disabled = true;
+  }
+  // One-click example: audit this studio, which publishes its own agent network.
+  document.getElementById("graph-try-example")?.addEventListener("click", () => {
+    const input = document.getElementById("audit-url-input");
+    input.value = location.origin;
+    document.getElementById("audit-btn").click();
+  });
+
+  bus.on("graph:update", ({ nodes, edges, emptyReason }) => {
+    if (emptyMsg) {
+      emptyMsg.style.display = nodes.length > 0 ? "none" : "";
+      if (nodes.length === 0) {
+        document.getElementById("graph-empty-title").textContent = emptyReason ? "No agents to show" : "See how a site's agents connect";
+        document.getElementById("graph-empty-text").textContent = emptyReason ||
+          "Enter a website on the left and select Audit, or pick one from the NANDA Index. Its agents and their links appear here.";
+      }
+    }
+    for (const id of ["graph-zoom-in", "graph-zoom-out", "graph-fit", "graph-layout-toggle"]) {
+      const b = document.getElementById(id);
+      if (b) b.disabled = nodes.length === 0;
+    }
     renderer.setData(nodes, edges, currentFrontMan);
   });
 
@@ -38,6 +61,10 @@ export function initPanelCenter() {
     const state = App.page.getState();
     if (state.graphNodes.length > 0) {
       if (emptyMsg) emptyMsg.style.display = "none";
+      for (const id of ["graph-zoom-in", "graph-zoom-out", "graph-fit", "graph-layout-toggle"]) {
+        const b = document.getElementById(id);
+        if (b) b.disabled = false;
+      }
       renderer.setData(state.graphNodes, state.graphEdges, currentFrontMan);
     }
   });

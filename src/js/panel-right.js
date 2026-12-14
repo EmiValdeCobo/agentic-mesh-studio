@@ -67,12 +67,13 @@ function renderNodeDetails(container, nodeId) {
 
 function renderAuditInspector(container, url, result) {
   let html = `<div class="inspector-audit">`;
-  html += `<h3>Audit: ${esc(url)}</h3>`;
-  html += `<time class="inspector-time">${esc(result.timestamp)}</time>`;
+  const when = (() => { const d = new Date(result.timestamp); return isNaN(d) ? result.timestamp : d.toLocaleString(); })();
+  html += `<h3>${esc(url)}</h3>`;
+  html += `<time class="inspector-time" datetime="${esc(result.timestamp)}">Checked ${esc(when)}</time>`;
 
-  html += `<div class="inspector-section"><strong>Summary:</strong> `;
-  html += `<span class="pass-text">${result.summary.passed} passed</span>, `;
-  html += `<span class="warn-text">${result.summary.warned} warned</span>, `;
+  html += `<div class="inspector-section">`;
+  html += `<span class="pass-text">${result.summary.passed} passed</span> · `;
+  html += `<span class="warn-text">${result.summary.warned} warnings</span> · `;
   html += `<span class="fail-text">${result.summary.failed} failed</span>`;
   html += `</div>`;
 
@@ -100,13 +101,17 @@ function renderAuditInspector(container, url, result) {
     html += `</ul></div>`;
   }
 
-  const sections = ["manifest", "wellKnown", "bridge", "network", "cards"];
-  html += `<div class="inspector-section"><strong>Details:</strong>`;
-  for (const key of sections) {
+  const sections = [
+    ["manifest", "Agent manifest"], ["wellKnown", "Discovery files"], ["bridge", "Action bridge"],
+    ["network", "Agent network"], ["cards", "Agent cards"],
+  ];
+  const label = { pass: "Passed", warn: "Warning", fail: "Failed", skip: "Not checked", pending: "Checking" };
+  html += `<div class="inspector-section"><strong>Checks</strong>`;
+  for (const [key, title] of sections) {
     const s = result[key];
     if (!s) continue;
-    const icon = s.status === "pass" ? "✅" : s.status === "warn" ? "⚠️" : s.status === "fail" ? "❌" : "—";
-    html += `<div class="inspector-detail-row">${icon} <strong>${esc(key)}:</strong> ${esc(s.message || s.status)}</div>`;
+    const st = label[s.status] ? s.status : "pending";
+    html += `<div class="inspector-detail-row"><span class="${st}-text">${label[st]}</span> · <strong>${esc(title)}</strong>: ${esc(s.message || "")}</div>`;
   }
   html += `</div>`;
 

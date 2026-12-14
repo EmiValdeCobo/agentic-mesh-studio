@@ -55,7 +55,12 @@
       </div>
       <canvas id="graph-canvas" class="graph-canvas"></canvas>
       <div id="graph-empty" class="graph-empty">
-        <p>Audit a URL or search NANDA Index to populate the graph.</p>
+        <div class="graph-empty-card">
+          <svg class="graph-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11l9.4-4.8M7.3 13l9.4 4.8"/></svg>
+          <h2 id="graph-empty-title">See how a site's agents connect</h2>
+          <p id="graph-empty-text">Enter a website on the left and select Audit, or pick one from the NANDA Index. Its agents and their links appear here.</p>
+          <button type="button" id="graph-try-example" class="btn btn-primary">Try it on this studio</button>
+        </div>
       </div>
     </div>
 
