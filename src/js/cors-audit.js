@@ -210,7 +210,7 @@ export class CorsAuditor {
         agents.push({
           name: t.name,
           description: t.function.description || "",
-          tools: t.tools || [],
+          tools: Array.isArray(t.tools) ? t.tools.filter(x => typeof x === "string") : [],
           hasInstructions: !!t.instructions,
         });
       }

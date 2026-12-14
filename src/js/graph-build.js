@@ -12,7 +12,9 @@ export function buildGraph(agents) {
     nodeMap.set(agent.name, { id: agent.name, label: agent.name, type: "agent", data: agent });
   }
   for (const agent of agents) {
-    for (const tool of agent.tools || []) {
+    const tools = Array.isArray(agent.tools) ? agent.tools : [];
+    for (const tool of tools) {
+      if (typeof tool !== "string" || !tool) continue;
       if (!nodeMap.has(tool)) {
         const isExternal = tool.startsWith("http://") || tool.startsWith("https://");
         nodeMap.set(tool, {
@@ -43,7 +45,7 @@ export function graphFromAudit(result) {
     return { ...buildGraph(agents), emptyReason: "" };
   }
   const host = (() => { try { return new URL(result?.url).host; } catch { return result?.url || "this site"; } })();
-  const reason = result?.manifest && !result.manifest.ok
+  const reason = result?.manifest && result.manifest.status !== "pass"
     ? `${host} doesn't publish an agent manifest this page can read, so there are no agents to show. The results on the left say what to fix.`
     : `${host} has an agent manifest but doesn't list an agent network, so there is nothing to draw.`;
   return { nodes: [], edges: [], emptyReason: reason };

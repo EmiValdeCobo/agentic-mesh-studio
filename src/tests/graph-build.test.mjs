@@ -31,7 +31,7 @@ test("external URLs are typed external and missing tools are ok", () => {
 import { graphFromAudit } from "../js/graph-build.js";
 
 test("a failed audit clears the graph and explains why", () => {
-  const g = graphFromAudit({ url: "https://viree.ai/x", manifest: { ok: false } });
+  const g = graphFromAudit({ url: "https://viree.ai/x", manifest: { status: "fail" } });
   assert.equal(g.nodes.length, 0);
   assert.match(g.emptyReason, /viree\.ai/);
 });
