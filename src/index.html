@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Mesh Studio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-brand">
+      <img src="favicon.svg" alt="" width="28" height="28" class="header-logo">
+      <h1>Agentic Mesh Studio</h1>
+    </div>
+    <p class="header-tagline">Audit, explore &amp; visualize the Open Agentic Web</p>
+  </header>
+
+  <main id="studio" class="studio-layout">
+    <!-- Left Panel: Audit + NANDA Explorer -->
+    <div class="panel panel-left" id="panel-left">
+      <div class="panel-section" id="audit-section">
+        <h2 class="panel-title">Audit URL</h2>
+        <div class="audit-input-group">
+          <input type="url" id="audit-url-input" class="audit-input" placeholder="https://example-agentic.site" aria-label="URL to audit">
+          <button id="audit-btn" class="btn btn-primary">Audit</button>
+        </div>
+        <div id="audit-results" class="audit-results" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-section" id="nanda-section">
+        <h2 class="panel-title">NANDA Index Explorer</h2>
+        <input type="search" id="nanda-search-input" class="audit-input" placeholder="Search agents, services..." aria-label="Search NANDA Index">
+        <div id="nanda-results" class="nanda-results" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- Center Panel: Graph -->
+    <div class="panel panel-center" id="panel-center">
+      <div class="graph-toolbar">
+        <button class="btn btn-small" id="graph-zoom-in" title="Zoom in">+</button>
+        <button class="btn btn-small" id="graph-zoom-out" title="Zoom out">&minus;</button>
+        <button class="btn btn-small" id="graph-fit" title="Fit to view">Fit</button>
+        <span class="toolbar-separator"></span>
+        <button class="btn btn-small" id="graph-layout-toggle" title="Toggle layout">Layout</button>
+      </div>
+      <canvas id="graph-canvas" class="graph-canvas"></canvas>
+      <div id="graph-empty" class="graph-empty">
+        <p>Audit a URL or search NANDA Index to populate the graph.</p>
+      </div>
+    </div>
+
+    <!-- Right Panel: Inspector + Chat -->
+    <div class="panel panel-right" id="panel-right">
+      <div class="tab-bar" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="inspector-tab">Inspector</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="chat-tab">Chat</button>
+      </div>
+
+      <div class="tab-content active" id="inspector-tab" role="tabpanel">
+        <div id="inspector-content" class="inspector-content">
+          <p class="inspector-placeholder">Select a node in the graph or run an audit to see details here.</p>
+        </div>
+      </div>
+
+      <div class="tab-content" id="chat-tab" role="tabpanel">
+        <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+          <h2 id="assistant-heading">Ask Mesh Studio</h2>
+          <p>Audit agentic websites, explore the NANDA Index, and get configuration fixes.</p>
+          <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below.</p>
+          <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the studio directly.</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="site.js"></script>
+</body>
+</html>

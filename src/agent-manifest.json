@@ -1,0 +1,80 @@
+{
+  "brand": "Agentic Mesh Studio",
+  "networks": [
+    {
+      "name": "mesh_studio",
+      "front_man": "mesh_coordinator",
+      "hocon": "./mesh_studio.network.json",
+      "description": "Audit agentic websites, explore the NANDA Index, and visualize multi-agent networks.",
+      "tags": [
+        "agentified-website",
+        "developer-tool"
+      ],
+      "sample_queries": [
+        "Audit https://tidewhistle-guesthouse.example for agentic web compliance",
+        "Search the NANDA Index for travel agents",
+        "Generate a vercel.json CORS fix for the issues found in my audit",
+        "What agents does this site expose and how are they connected?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "Open policy: the studio audits any agentic URL the visitor provides."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "mesh_studio",
+    "front_man": "mesh_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "mesh_studio",
+        "front_man": "mesh_coordinator",
+        "aliases": [
+          "mesh_studio",
+          "mesh_coordinator"
+        ],
+        "url": "mesh_studio"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_studio_state",
+      "audit_url",
+      "search_nanda_index",
+      "resolve_nanda_locator",
+      "generate_config_patch"
+    ]
+  }
+}
