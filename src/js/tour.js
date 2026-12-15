@@ -34,9 +34,15 @@ const STEPS = [
   {
     target: '.tab[data-tab="chat-tab"]', view: "details",
     title: "5. Ask the assistant",
-    text: "Stuck? Open Chat and ask in your own words, like \"Why did this audit fail?\". You connect an AI provider the first time.",
+    text: "Stuck? Open Chat and ask in your own words, like \"Why did this audit fail?\". The assistant needs an AI provider first; that's the next step.",
   },
   {
+    target: '#agent-app [data-ns-slot="settings"]', view: "details", tab: "chat-tab", openSettings: true,
+    title: "6. Connect your AI provider",
+    text: "In \"AI model settings\" you put your API key. The quickest option is \"Connect with OpenRouter\" (free tier, one click). Or pick a provider, paste your key and select \"Save and start\". Your messages go only to the provider you choose.",
+  },
+  {
+    target: "#graph-try-example", view: "graph",
     title: "You're ready",
     text: "Not sure where to start? Use \"Try it on this studio\" in the graph to audit this site. You can replay this tour any time from the Tour button at the top.",
     mobileText: "Not sure where to start? Use \"Try it on this studio\" in the Graph tab to audit this site. Use the tabs at the bottom to move around, and replay this tour from the ? button at the top.",
@@ -113,6 +119,9 @@ function go(n) {
   const s = STEPS[i];
   if (isMobile() && s.view) showView(s.view);
   if (s.tab) document.querySelector(`.tab[data-tab="${s.tab}"]`)?.click();
+  const target = s.target && document.querySelector(s.target);
+  if (s.openSettings) target?.querySelectorAll("details.ns-settings").forEach(d => (d.open = true));
+  target?.scrollIntoView({ block: "center" });
   const { card } = els;
   card.querySelector(".tour-step").textContent = `Step ${i + 1} of ${STEPS.length}`;
   card.querySelector("h2").textContent = s.title;
@@ -134,7 +143,7 @@ function place() {
   const r = el?.getBoundingClientRect();
   if (!r || r.width === 0) {
     spot.classList.add("centered");
-    Object.assign(spot.style, { left: vw / 2 + "px", top: vh / 2 + "px" });
+    Object.assign(spot.style, { left: vw / 2 + "px", top: vh / 2 + "px", width: "0px", height: "0px" });
     Object.assign(card.style, { left: (vw - cw) / 2 + "px", top: Math.max(12, (vh - ch) / 2) + "px" });
     return;
   }
