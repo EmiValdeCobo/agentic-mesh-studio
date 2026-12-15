@@ -67,11 +67,14 @@ export class GraphRenderer {
       height: Math.max(0, parent.clientHeight - this.canvas.offsetTop),
     };
     const dpr = window.devicePixelRatio || 1;
+    // Fitted while hidden (e.g. a mobile tab not on screen): fit again now it has a size.
+    const wasHidden = this.canvas.width === 0 || this.canvas.height === 0;
     this.canvas.width = rect.width * dpr;
     this.canvas.height = rect.height * dpr;
     this.canvas.style.width = rect.width + "px";
     this.canvas.style.height = rect.height + "px";
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (wasHidden && rect.width > 0 && rect.height > 0 && this.nodes.length > 0) this.fitToView();
     this.render();
   }
 
