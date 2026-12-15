@@ -76,7 +76,8 @@ html, body {
 /* === Studio Layout (3 Panels) === */
 .studio-layout {
   display: grid;
-  grid-template-columns: 320px minmax(300px, 1fr) 400px;
+  grid-template-columns: var(--left-w, 320px) 0 minmax(300px, 1fr) 0 var(--right-w, 400px);
+  transition: grid-template-columns .2s ease;
   height: calc(100vh - 48px);
 }
 
@@ -706,3 +707,100 @@ body > dialog button { margin-right: 8px; }
 .tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
 .tour-dots i.on { background: var(--primary); width: 16px; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } }
+
+/* Keyboard-accessible mirror of the graph */
+.graph-list { position: absolute; left: 12px; bottom: 12px; max-height: 40%; overflow: auto; background: var(--bg-elevated, var(--bg)); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; z-index: 2; }
+.graph-list summary { cursor: pointer; color: var(--fg); }
+.graph-list ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.graph-list-btn { background: none; border: 0; color: var(--fg); padding: 4px 0; cursor: pointer; text-align: left; font: inherit; }
+.graph-list-btn:hover, .graph-list-btn:focus-visible { text-decoration: underline; }
+.panel-hint { font-size: 12px; color: var(--fg-muted); margin: -4px 0 8px; }
+.noscript-intro { max-width: 60ch; margin: 24px auto; padding: 0 16px; line-height: 1.55; }
+
+/* === Chat: expand to full screen + roomier mobile layout === */
+.assistant-panels { position: relative; }
+.chat-expand {
+  position: absolute; top: 6px; right: 6px; z-index: 5;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0; margin: 0;
+  background: var(--bg-panel); color: var(--fg-muted);
+  border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
+.chat-expand:hover { color: var(--fg); border-color: var(--fg-muted); background: var(--bg-panel); }
+.chat-expand:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.chat-expand .icon-collapse,
+body.chat-expanded .chat-expand .icon-expand { display: none; }
+body.chat-expanded .chat-expand .icon-collapse { display: block; }
+/* Keep the first bubble clear of the button. */
+#agent-app .ns-msgs { padding-top: 44px; }
+
+body.chat-expanded { overflow: hidden; }
+body.chat-expanded #agent-app.ns-composed-app [data-ns-slot="chat"] {
+  position: fixed; inset: 0; z-index: 1000;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--bg);
+}
+body.chat-expanded #agent-app [data-ns-slot="chat"] > .ns-chat { border-radius: 0; border: 0; height: 100%; }
+body.chat-expanded .chat-expand {
+  position: fixed; z-index: 1001;
+  top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 12px);
+}
+@media (min-width: 1025px) {
+  body.chat-expanded #agent-app [data-ns-slot="chat"] > .ns-chat { max-width: 900px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+}
+
+/* Rich answers: never let tables/code push the bubble wider than the chat. */
+#agent-app .ns-msg { min-width: 0; }
+#agent-app .ns-msg pre,
+#agent-app .ns-msg table { max-width: 100%; overflow-x: auto; display: block; }
+
+@media (max-width: 1024px) {
+  /* Bot answers use the full width; user bubbles stay compact. */
+  #agent-app .ns-msg.bot { max-width: 100%; }
+  #agent-app .ns-msg.user { max-width: 88%; }
+  #agent-app .ns-msgs { padding-left: 10px; padding-right: 10px; }
+  /* One row: input grows, Send and New chat stay beside it. */
+  #agent-app .ns-inputbar { flex-wrap: nowrap; gap: 6px; padding: 8px; align-items: center; }
+  #agent-app .ns-inputbar input { flex: 1 1 auto; font-size: 16px; min-height: 44px; }
+  #agent-app .ns-inputbar button { min-height: 44px; padding: 8px 12px; white-space: nowrap; flex: none; }
+  #agent-app #ns-newchat { padding: 8px 10px; font-size: 13px; }
+}
+
+/* === Resizable / collapsible panels (desktop) === */
+.studio-layout.is-resizing { transition: none; cursor: col-resize; user-select: none; }
+.studio-layout.is-resizing .panel { pointer-events: none; }
+.panel-resizer {
+  position: relative; z-index: 20; width: 0;
+  outline: none;
+}
+.panel-resizer::before {          /* wide invisible grab area */
+  content: ""; position: absolute; top: 0; bottom: 0; left: -5px; width: 10px;
+  cursor: col-resize;
+}
+.panel-resizer::after {           /* thin line that lights up */
+  content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
+  background: transparent; transition: background .15s;
+}
+.panel-resizer:hover::after,
+.panel-resizer:focus-visible::after,
+.is-resizing .panel-resizer:hover::after { background: var(--primary); }
+.studio-layout.left-collapsed .panel-left,
+.studio-layout.right-collapsed .panel-right { overflow: hidden; border: none; visibility: hidden; }
+.panel-left, .panel-right { min-width: 0; }
+.panel-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; }
+.panel-toggle[aria-pressed="false"] { color: var(--primary); border-color: var(--primary); }
+@media (max-width: 1024px) {
+  .panel-resizer, .panel-toggle, .panel-toggle-sep { display: none !important; }
+}
+
+/* === Scrollbars: thin, rounded, theme-aware === */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg-muted) 45%, transparent) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fg-muted) 35%, transparent);
+  border-radius: 999px; border: 3px solid transparent; background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--fg-muted) 65%, transparent); }
+::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; background: transparent; }

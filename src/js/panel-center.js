@@ -39,7 +39,7 @@ export function initPanelCenter() {
       if (nodes.length === 0) {
         document.getElementById("graph-empty-title").textContent = emptyReason ? "No agents to show" : "See how a site's agents connect";
         document.getElementById("graph-empty-text").textContent = emptyReason ||
-          "Enter a website on the left and select Audit, or pick one from the NANDA Index. Its agents and their links appear here.";
+          "Enter a website in Audit URL and select Audit, or pick one from the NANDA Index. Its agents and their links appear here.";
       }
     }
     for (const id of ["graph-zoom-in", "graph-zoom-out", "graph-fit", "graph-layout-toggle"]) {
@@ -47,6 +47,7 @@ export function initPanelCenter() {
       if (b) b.disabled = nodes.length === 0;
     }
     renderer.setData(nodes, edges, currentFrontMan);
+    renderList(nodes);
   });
 
   bus.on("graph:setFrontMan", (id) => {
@@ -66,8 +67,35 @@ export function initPanelCenter() {
         if (b) b.disabled = false;
       }
       renderer.setData(state.graphNodes, state.graphEdges, currentFrontMan);
+      renderList(state.graphNodes);
     }
   });
+}
+
+/**
+ * Mirror the canvas graph as a list of buttons, so keyboard and screen reader
+ * users can select a node too.
+ */
+function renderList(nodes) {
+  const wrap = document.getElementById("graph-list");
+  const list = document.getElementById("graph-list-items");
+  if (!wrap || !list) return;
+  wrap.hidden = nodes.length === 0;
+  document.getElementById("graph-list-count").textContent = String(nodes.length);
+  list.replaceChildren(...nodes.map((n) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "graph-list-btn";
+    b.textContent = `${n.label} (${n.type})`;
+    b.addEventListener("click", () => {
+      renderer.selectedId = n.id;
+      renderer.render();
+      bus.emit("node:select", n.id);
+    });
+    li.append(b);
+    return li;
+  }));
 }
 
 export function getRenderer() {
