@@ -804,3 +804,28 @@ body.chat-expanded .chat-expand {
 }
 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--fg-muted) 65%, transparent); }
 ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; background: transparent; }
+
+/* === Theme the widget's hardcoded light surfaces (dark-mode contrast) === */
+/* Tints mix a hue into the panel colour, so they work in both themes. */
+#agent-app .ns-tbox { background: var(--bg-raised); color: var(--fg); border-color: var(--border); }
+#agent-app .ns-tbox.leaf { background: transparent; color: var(--fg-muted); }
+#agent-app .ns-tbox.active { background: color-mix(in srgb, var(--primary) 18%, var(--bg-raised)); color: var(--fg); }
+#agent-app .ns-tchildren > li:last-child::after { background: var(--bg-panel); }
+#agent-app .ns-graph, #agent-app .ns-log { background: var(--bg-panel); border-color: var(--border); }
+#agent-app .ns-node { background: var(--bg-raised); color: var(--fg); border-color: var(--border); }
+#agent-app .ns-node.origin { background: color-mix(in srgb, #f59e0b 16%, var(--bg-raised)); border-color: #f59e0b; }
+#agent-app .ns-row { background: var(--bg-raised); color: var(--fg); }
+#agent-app .ns-row.k-remote_call { background: color-mix(in srgb, #db2777 12%, var(--bg-raised)); }
+#agent-app .ns-row.k-mcp_call { background: color-mix(in srgb, #0d9488 12%, var(--bg-raised)); }
+#agent-app .ns-row.k-error, #agent-app .ns-row.status-error { background: color-mix(in srgb, #dc2626 14%, var(--bg-raised)); }
+#agent-app .ns-row pre,
+#agent-app .ns-modal-card pre { background: var(--bg); color: var(--fg); border-color: var(--border); }
+#agent-app .ns-mact { background: var(--bg-raised); color: var(--fg); }
+#agent-app .ns-pill { background: color-mix(in srgb, var(--primary) 18%, var(--bg-raised)); color: var(--fg); }
+#agent-app .ns-widget { background: var(--bg-raised); color: var(--fg); }
+#agent-app .ns-w-choice { background: var(--bg-input); }
+#agent-app .ns-w-choice:hover:not(:disabled) { background: var(--bg-raised); }
+#agent-app .ns-linker { background: color-mix(in srgb, #38bdf8 12%, var(--bg-raised)); color: var(--fg); }
+#agent-app .ns-consent { color: var(--fg); }
+#agent-app .ns-consent-actions button.ghost { color: #f59e0b; }
+#agent-app .ns-devtoggle.on { background: var(--primary); border-color: var(--primary); }
